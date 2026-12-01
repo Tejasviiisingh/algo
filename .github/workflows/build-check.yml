@@ -1,0 +1,32 @@
+name: Build check (R61-T026..T030)
+
+on:
+  push:
+    branches: [ci/build-check]
+
+jobs:
+  build:
+    name: ${{ matrix.task }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [R61-T026, R61-T027, R61-T028, R61-T029, R61-T030]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: student/2601010369/${{ matrix.task }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Task check
+        run: python3 work/${{ matrix.task }}/check.py
+      - name: Install dependencies
+        run: npm ci
+      - name: Build website
+        run: npm run build
